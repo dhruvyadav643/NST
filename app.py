@@ -339,12 +339,6 @@ def main():
             if st.button('Load Sample Pair', use_container_width=True):
                 st.session_state.use_samples = True
 
-        st.markdown('<div class="sidebar-section">Pipeline</div>', unsafe_allow_html=True)
-        st.caption(
-            'VGGEncoder (relu4_1, frozen) → AdaIN statistical alignment → '
-            'α-blending → Learned Decoder inversion.'
-        )
-
     # Input Studio Columns
     col1, col2 = st.columns(2, gap='large')
 
