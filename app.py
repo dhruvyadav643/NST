@@ -1,5 +1,6 @@
 import io
 import time
+import urllib.request
 from pathlib import Path
 
 from PIL import Image
@@ -239,10 +240,22 @@ def find_samples():
     )
 
 
-@st.cache_resource(show_spinner='Initializing neural networks on GPU...')
+VGG_URL = 'https://github.com/naoto0804/pytorch-AdaIN/releases/download/v0.0.0/vgg_normalised.pth'
+
+
+def ensure_vgg_weights(vgg_path: str) -> str:
+    path = Path(vgg_path)
+    if not path.exists():
+        with st.spinner('Downloading pre-trained VGG-19 weights (one-time setup)...'):
+            urllib.request.urlretrieve(VGG_URL, str(path))
+    return str(path)
+
+
+@st.cache_resource(show_spinner='Initializing neural networks...')
 def load_models(vgg_path: str, decoder_path: str):
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-    encoder = VGGEncoder(vgg_path).to(device).eval()
+    resolved_vgg = ensure_vgg_weights(vgg_path)
+    encoder = VGGEncoder(resolved_vgg).to(device).eval()
     decoder = Decoder().to(device).eval()
     decoder.load_state_dict(torch.load(decoder_path, map_location=device))
     return encoder, decoder, device
@@ -427,9 +440,6 @@ def main():
         )
 
     if run_btn and content_img is not None and style_img is not None:
-        if not Path(vgg_path).exists():
-            st.error(f'VGG weights not found: `{vgg_path}`')
-            return
         if not Path(decoder_path).exists():
             st.error(f'Decoder checkpoint not found: `{decoder_path}`')
             return

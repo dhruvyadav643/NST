@@ -1,8 +1,6 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
 torch
 torchvision
 pillow
-tqdm
-fastapi
-uvicorn
-python-multipart
 streamlit
+tqdm
