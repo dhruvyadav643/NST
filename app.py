@@ -15,7 +15,7 @@ st.set_page_config(
     page_title='STYLEFORGE AI — Neural Style Transfer',
     page_icon='🎨',
     layout='wide',
-    initial_sidebar_state='expanded',
+    initial_sidebar_state='collapsed',
 )
 
 CUSTOM_CSS = """
@@ -314,7 +314,7 @@ def main():
     with st.sidebar:
         st.markdown('<div class="sidebar-section">Style Intensity</div>', unsafe_allow_html=True)
         preset_cols = st.columns(4)
-        presets = [('Soft', 0.40), ('Bal.', 0.70), ('Vivid', 0.90), ('Max', 1.00)]
+        presets = [('Soft', 0.40), ('Bal.', 0.70), ('High', 0.90), ('Max', 1.00)]
         for col, (label, val) in zip(preset_cols, presets):
             if col.button(label, use_container_width=True, key=f'preset_{label}'):
                 st.session_state.alpha = val
