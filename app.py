@@ -12,7 +12,7 @@ from utils.models import Decoder, VGGEncoder
 from utils.utils import adaptive_instance_normalization
 
 st.set_page_config(
-    page_title='Artisan AdaIN — Neural Style Transfer Studio',
+    page_title='STYLEFORGE AI — Neural Style Transfer',
     page_icon='🎨',
     layout='wide',
     initial_sidebar_state='expanded',
@@ -20,7 +20,7 @@ st.set_page_config(
 
 CUSTOM_CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800&display=swap');
 
 html, body, [class*="css"] {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -65,27 +65,26 @@ section[data-testid="stSidebar"] {
     background: linear-gradient(135deg, rgba(22, 30, 49, 0.92), rgba(15, 21, 36, 0.95));
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 1rem;
+    text-align: center;
 }
 
 .hero-title {
     margin: 0;
-    font-size: 2rem;
+    font-family: 'Orbitron', 'Inter', sans-serif;
+    font-size: clamp(2rem, 4.5vw, 2.75rem);
     font-weight: 800;
-    letter-spacing: -0.03em;
-    background: linear-gradient(90deg, #f8fafc 0%, #c4b5fd 55%, #f472b6 100%);
+    letter-spacing: 0.08em;
+    background: linear-gradient(90deg, #93c5fd 0%, #c084fc 52%, #f472b6 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 22px rgba(192, 132, 252, 0.28));
 }
 
 .hero-sub {
-    margin: 0.35rem 0 0 0;
+    margin: 0.45rem 0 0 0;
     font-size: 0.95rem;
     color: #94a3b8;
+    letter-spacing: 0.02em;
 }
 
 .badge-row {
@@ -304,10 +303,8 @@ def main():
     st.markdown(
         """
         <div class="hero-wrap">
-            <div>
-                <h1 class="hero-title">Artisan AdaIN Studio</h1>
-                <p class="hero-sub">Real-time Arbitrary Neural Style Transfer — blend any content photo with any artistic style.</p>
-            </div>
+            <h1 class="hero-title">STYLEFORGE AI</h1>
+            <p class="hero-sub">Redefine Reality with AI-Powered Artistry</p>
         </div>
         """,
         unsafe_allow_html=True,
