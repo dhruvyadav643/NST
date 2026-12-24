@@ -290,27 +290,17 @@ def main():
     if 'alpha' not in st.session_state:
         st.session_state.alpha = 0.80
 
-    has_cuda = torch.cuda.is_available()
-    device_badge = (
-        f'⚡ {torch.cuda.get_device_name(0).replace(" Laptop GPU", "")}'
-        if has_cuda
-        else 'CPU Mode'
-    )
-
     checkpoints = find_checkpoints()
-    active_ckpt_name = Path(checkpoints[0]).name if checkpoints else 'No checkpoint found'
+    vgg_path = 'vgg_normalised.pth'
+    decoder_path = checkpoints[0] if checkpoints else 'experiment/experiment1/decoder_10.pth'
 
     # Hero Header
     st.markdown(
-        f"""
+        """
         <div class="hero-wrap">
             <div>
                 <h1 class="hero-title">Artisan AdaIN Studio</h1>
                 <p class="hero-sub">Real-time Arbitrary Neural Style Transfer — blend any content photo with any artistic style.</p>
-            </div>
-            <div class="badge-row">
-                <span class="status-badge gpu">{device_badge}</span>
-                <span class="status-badge">Model: {active_ckpt_name}</span>
             </div>
         </div>
         """,
@@ -319,22 +309,6 @@ def main():
 
     # Sidebar Controls
     with st.sidebar:
-        st.markdown('<div class="sidebar-section">Model Configuration</div>', unsafe_allow_html=True)
-        vgg_path = st.text_input('VGG Encoder Weights', value='vgg_normalised.pth')
-
-        if checkpoints:
-            decoder_path = st.selectbox(
-                'Decoder Checkpoint',
-                options=checkpoints,
-                index=0,
-                format_func=lambda p: Path(p).name,
-            )
-        else:
-            decoder_path = st.text_input(
-                'Decoder Checkpoint Path',
-                value='experiment/experiment1/decoder_10.pth',
-            )
-
         st.markdown('<div class="sidebar-section">Style Intensity</div>', unsafe_allow_html=True)
         preset_cols = st.columns(4)
         presets = [('Soft', 0.40), ('Bal.', 0.70), ('Vivid', 0.90), ('Max', 1.00)]
