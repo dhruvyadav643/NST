@@ -1,3 +1,13 @@
+---
+title: StyleForge AI
+emoji: 🎨
+colorFrom: purple
+colorTo: pink
+sdk: gradio
+app_file: gradio_app.py
+pinned: false
+---
+
 # StyleForge AI — Arbitrary Neural Style Transfer (AdaIN)
 
 Real-time **Arbitrary Neural Style Transfer** built with PyTorch using **Adaptive Instance Normalization (AdaIN)** (Huang & Belongie, 2017), complete with a custom dark-mode **StyleForge AI** web UI powered by FastAPI.
