@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STYLEFORGE AI — Neural Style Transfer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0b0e1f;
+      --bg-mid: #14172b;
+      --card-bg: rgba(24, 29, 49, 0.86);
+      --card-header: rgba(39, 45, 70, 0.92);
+      --card-border: rgba(139, 149, 198, 0.16);
+      --inner-bg: rgba(16, 20, 35, 0.88);
+      --dash-border: rgba(148, 163, 184, 0.25);
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --accent-purple: #8b5cf6;
+      --accent-pink: #e879f9;
+      --accent-blue: #7dd3fc;
+      --error-bg: rgba(127, 29, 29, 0.42);
+      --error-border: rgba(239, 68, 68, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 18% 20%, rgba(76, 29, 149, 0.22), transparent 40%),
+        radial-gradient(circle at 82% 18%, rgba(59, 130, 246, 0.14), transparent 36%),
+        radial-gradient(circle at 50% 85%, rgba(88, 28, 135, 0.18), transparent 45%),
+        linear-gradient(160deg, #090c1a 0%, #101428 52%, #0c1020 100%);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #starfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 2.25rem 1.25rem 4rem;
+    }
+
+    /* Header */
+    .hero {
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+
+    .hero h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2rem, 4.5vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      background: linear-gradient(90deg, #93c5fd 0%, #c084fc 52%, #f472b6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 22px rgba(192, 132, 252, 0.28));
+    }
+
+    .hero p {
+      margin-top: 0.5rem;
+      font-size: 0.92rem;
+      color: #a5b4fc;
+      opacity: 0.85;
+      letter-spacing: 0.02em;
+    }
+
+    /* Upload Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.15rem;
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(10px);
+    }
+
+    .panel-header {
+      background: var(--card-header);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 0.62rem 1rem;
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: #cbd5e1;
+      text-transform: uppercase;
+    }
+
+    .panel-body {
+      padding: 0.9rem;
+    }
+
+    .dropzone {
+      position: relative;
+      height: 205px;
+      border-radius: 6px;
+      border: 1.5px dashed var(--dash-border);
+      background: var(--inner-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: rgba(167, 139, 250, 0.7);
+      background: rgba(24, 29, 52, 0.92);
+    }
+
+    .dropzone-placeholder {
+      font-size: 0.85rem;
+      color: #7c89a6;
+      text-align: center;
+      padding: 0 1rem;
+      user-select: none;
+    }
+
+    .dropzone img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .file-row {
+      margin-top: 0.75rem;
+      display: flex;
+      align-items: center;
+      background: rgba(15, 19, 34, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 5px;
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+
+    .file-row:hover {
+      border-color: rgba(167, 139, 250, 0.55);
+    }
+
+    .file-btn {
+      background: #e2e8f0;
+      color: #0f172a;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.42rem 0.72rem;
+      cursor: pointer;
+      border: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .file-btn:hover {
+      background: #ffffff;
+    }
+
+    .file-name {
+      font-size: 0.74rem;
+      color: #94a3b8;
+      padding: 0 0.7rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    /* Controls */
+    .controls {
+      margin-top: 1.8rem;
+      text-align: center;
+    }
+
+    .strength-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: #c4b5fd;
+      text-transform: uppercase;
+      margin-bottom: 0.65rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .strength-val {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.74rem;
+      color: #e9d5ff;
+      background: rgba(139, 92, 246, 0.2);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+    }
+
+    .slider-wrap {
+      max-width: 480px;
+      margin: 0 auto 1.25rem;
+      position: relative;
+    }
+
+    input[type="range"].neon-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6366f1, #a855f7, #e879f9);
+      outline: none;
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.45);
+      cursor: pointer;
+    }
+
+    input[type="range"].neon-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid #c084fc;
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.9), 0 0 22px rgba(192, 132, 252, 0.9);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].neon-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+
+    input[type="range"].neon-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid #c084fc;
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.9), 0 0 22px rgba(192, 132, 252, 0.9);
+      cursor: pointer;
+    }
+
+    .transfer-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      min-width: 195px;
+      padding: 0.72rem 1.85rem;
+      border: none;
+      border-radius: 999px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: #ffffff;
+      background: linear-gradient(90deg, #7c3aed 0%, #a855f7 55%, #c084fc 100%);
+      box-shadow: 0 0 22px rgba(168, 85, 247, 0.5), 0 8px 20px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+    }
+
+    .transfer-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 0 30px rgba(192, 132, 252, 0.7), 0 12px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .transfer-btn:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      display: none;
+    }
+
+    .transfer-btn.loading .spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Error Banner */
+    .error-banner {
+      display: none;
+      margin-top: 1.15rem;
+      padding: 0.65rem 1rem;
+      border-radius: 6px;
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: #fecaca;
+      font-size: 0.82rem;
+      text-align: center;
+      backdrop-filter: blur(6px);
+    }
+
+    .error-banner.visible {
+      display: block;
+    }
+
+    /* Output Result Card */
+    .result-panel {
+      display: none;
+      margin-top: 1.65rem;
+    }
+
+    .result-panel.visible {
+      display: block;
+    }
+
+    .result-img-wrap {
+      background: var(--inner-bg);
+      border: 1px solid rgba(192, 132, 252, 0.25);
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .result-img-wrap img {
+      max-width: 100%;
+      max-height: 520px;
+      display: block;
+    }
+
+    .result-footer {
+      margin-top: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 1.05rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #e9d5ff;
+      text-decoration: none;
+      background: rgba(139, 92, 246, 0.22);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      transition: background 0.15s ease;
+    }
+
+    .download-btn:hover {
+      background: rgba(139, 92, 246, 0.38);
+    }
+
+    /* Examples Panel */
+    .examples-panel {
+      margin-top: 2rem;
+    }
+
+    .example-card {
+      background: rgba(18, 22, 38, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 1.15rem;
+    }
+
+    .example-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .example-box {
+      background: rgba(12, 15, 28, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 6px;
+      padding: 0.55rem;
+      text-align: center;
+    }
+
+    .example-box-label {
+      font-size: 0.64rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin-bottom: 0.4rem;
+    }
+
+    .example-box img {
+      max-width: 100%;
+      max-height: 155px;
+      border-radius: 4px;
+      display: inline-block;
+      object-fit: cover;
+    }
+
+    .example-output img {
+      max-height: 220px;
+    }
+
+    .example-arrow {
+      font-size: 1.6rem;
+      color: #a78bfa;
+      text-shadow: 0 0 12px rgba(167, 139, 250, 0.7);
+      user-select: none;
+    }
+
+    .try-example-row {
+      margin-top: 0.85rem;
+      text-align: center;
+    }
+
+    .try-example-btn {
+      background: transparent;
+      color: #c4b5fd;
+      border: 1px solid rgba(167, 139, 250, 0.38);
+      border-radius: 999px;
+      padding: 0.38rem 1rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .try-example-btn:hover {
+      background: rgba(139, 92, 246, 0.22);
+      color: #ffffff;
+    }
+
+    .status-line {
+      margin-top: 1.4rem;
+      text-align: center;
+      font-size: 0.72rem;
+      color: #64748b;
+      letter-spacing: 0.04em;
+    }
+
+    @media (max-width: 680px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+      .example-card {
+        grid-template-columns: 1fr;
+      }
+      .example-arrow {
+        transform: rotate(90deg);
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="starfield"></canvas>
+
+  <main class="container">
+    <header class="hero">
+      <h1>STYLEFORGE AI</h1>
+      <p>Redefine Reality with AI-Powered Artistry</p>
+    </header>
+
+    <section class="cards-grid">
+      <!-- Content Source Card -->
+      <div class="panel">
+        <div class="panel-header">Content Source</div>
+        <div class="panel-body">
+          <div class="dropzone" id="contentDropzone">
+            <span class="dropzone-placeholder" id="contentPlaceholder">Select Content Image</span>
+            <img id="contentPreview" alt="Content Preview" style="display:none;" />
+          </div>
+          <div class="file-row">
+            <button type="button" class="file-btn" id="contentBtn">Choose File</button>
+            <span class="file-name" id="contentFileName">No file chosen</span>
+          </div>
+          <input type="file" id="contentInput" accept="image/*" />
+        </div>
+      </div>
+
+      <!-- Style Reference Card -->
+      <div class="panel">
+        <div class="panel-header">Style Reference</div>
+        <div class="panel-body">
+          <div class="dropzone" id="styleDropzone">
+            <span class="dropzone-placeholder" id="stylePlaceholder">Select Style Image</span>
+            <img id="stylePreview" alt="Style Preview" style="display:none;" />
+          </div>
+          <div class="file-row">
+            <button type="button" class="file-btn" id="styleBtn">Choose File</button>
+            <span class="file-name" id="styleFileName">No file chosen</span>
+          </div>
+          <input type="file" id="styleInput" accept="image/*" />
+        </div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <div class="strength-label">
+        Style Strength <span class="strength-val" id="alphaValue">0.85</span>
+      </div>
+      <div class="slider-wrap">
+        <input type="range" class="neon-slider" id="alphaSlider" min="0" max="1" step="0.05" value="0.85" />
+      </div>
+      <button type="button" class="transfer-btn" id="transferBtn">
+        <span class="spinner"></span>
+        <span id="transferBtnText">Transfer Style</span>
+      </button>
+      <div class="error-banner" id="errorBanner"></div>
+    </section>
+
+    <!-- Result Panel -->
+    <section class="panel result-panel" id="resultPanel">
+      <div class="panel-header">Stylized Output</div>
+      <div class="panel-body">
+        <div class="result-img-wrap">
+          <img id="resultImg" alt="Stylized Output" />
+        </div>
+        <div class="result-footer">
+          <span id="resultMeta">Ready</span>
+          <a id="downloadLink" class="download-btn" download="styleforge_output.png" href="#">Download PNG</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Examples Panel -->
+    <section class="panel examples-panel">
+      <div class="panel-header">Examples</div>
+      <div class="panel-body">
+        <div class="example-card">
+          <div class="example-stack">
+            <div class="example-box">
+              <div class="example-box-label">Content Image</div>
+              <img src="/test_images/content_sample.jpg" alt="Example Content" />
+            </div>
+            <div class="example-box">
+              <div class="example-box-label">Style Image</div>
+              <img src="/test_images/style_sample.jpg" alt="Example Style" />
+            </div>
+          </div>
+          <div class="example-arrow">→</div>
+          <div class="example-box example-output">
+            <div class="example-box-label">Output</div>
+            <img src="/test_images/stylized_sample.png" alt="Example Output" />
+          </div>
+        </div>
+        <div class="try-example-row">
+          <button type="button" class="try-example-btn" id="loadExampleBtn">Load This Example Into Studio</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="status-line" id="statusLine">Connecting to StyleForge AI engine...</div>
+  </main>
+
+  <script>
+    // Starry constellation background
+    (function initStarfield() {
+      const canvas = document.getElementById('starfield');
+      const ctx = canvas.getContext('2d');
+      let width = 0, height = 0;
+      const stars = [];
+      const STAR_COUNT = 85;
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+
+      function seed() {
+        stars.length = 0;
+        for (let i = 0; i < STAR_COUNT; i++) {
+          stars.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 1.45 + 0.35,
+            vx: (Math.random() - 0.5) * 0.14,
+            vy: (Math.random() - 0.5) * 0.14,
+            a: Math.random() * 0.55 + 0.25,
+          });
+        }
+      }
+
+      function frame() {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          s.x += s.vx;
+          s.y += s.vy;
+          if (s.x < 0) s.x = width;
+          if (s.x > width) s.x = 0;
+          if (s.y < 0) s.y = height;
+          if (s.y > height) s.y = 0;
+
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(210, 218, 255, ${s.a})`;
+          ctx.fill();
+
+          for (let j = i + 1; j < stars.length; j++) {
+            const t = stars[j];
+            const dx = s.x - t.x;
+            const dy = s.y - t.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 115) {
+              ctx.beginPath();
+              ctx.moveTo(s.x, s.y);
+              ctx.lineTo(t.x, t.y);
+              ctx.strokeStyle = `rgba(167, 139, 250, ${(1 - dist / 115) * 0.085})`;
+              ctx.lineWidth = 0.7;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+
+      window.addEventListener('resize', () => { resize(); seed(); });
+      resize();
+      seed();
+      frame();
+    })();
+
+    // App State
+    let contentFile = null;
+    let styleFile = null;
+    let lastObjectUrl = null;
+
+    const contentInput = document.getElementById('contentInput');
+    const styleInput = document.getElementById('styleInput');
+    const contentDropzone = document.getElementById('contentDropzone');
+    const styleDropzone = document.getElementById('styleDropzone');
+    const contentPreview = document.getElementById('contentPreview');
+    const stylePreview = document.getElementById('stylePreview');
+    const contentPlaceholder = document.getElementById('contentPlaceholder');
+    const stylePlaceholder = document.getElementById('stylePlaceholder');
+    const contentFileName = document.getElementById('contentFileName');
+    const styleFileName = document.getElementById('styleFileName');
+    const alphaSlider = document.getElementById('alphaSlider');
+    const alphaValue = document.getElementById('alphaValue');
+    const transferBtn = document.getElementById('transferBtn');
+    const transferBtnText = document.getElementById('transferBtnText');
+    const errorBanner = document.getElementById('errorBanner');
+    const resultPanel = document.getElementById('resultPanel');
+    const resultImg = document.getElementById('resultImg');
+    const resultMeta = document.getElementById('resultMeta');
+    const downloadLink = document.getElementById('downloadLink');
+    const statusLine = document.getElementById('statusLine');
+
+    function showError(msg) {
+      errorBanner.textContent = `Error: ${msg}`;
+      errorBanner.classList.add('visible');
+    }
+
+    function clearError() {
+      errorBanner.textContent = '';
+      errorBanner.classList.remove('visible');
+    }
+
+    function setPreview(file, previewEl, placeholderEl, nameEl, target) {
+      if (!file) return;
+      clearError();
+      const url = URL.createObjectURL(file);
+      previewEl.src = url;
+      previewEl.style.display = 'block';
+      placeholderEl.style.display = 'none';
+      nameEl.textContent = file.name;
+      if (target === 'content') contentFile = file;
+      else styleFile = file;
+    }
+
+    function wireUploader(btnId, inputEl, dropzoneEl, previewEl, placeholderEl, nameEl, target) {
+      document.getElementById(btnId).addEventListener('click', () => inputEl.click());
+      dropzoneEl.addEventListener('click', () => inputEl.click());
+      inputEl.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          setPreview(e.target.files[0], previewEl, placeholderEl, nameEl, target);
+        }
+      });
+      dropzoneEl.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzoneEl.classList.add('dragover');
+      });
+      dropzoneEl.addEventListener('dragleave', () => dropzoneEl.classList.remove('dragover'));
+      dropzoneEl.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzoneEl.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          setPreview(e.dataTransfer.files[0], previewEl, placeholderEl, nameEl, target);
+        }
+      });
+    }
+
+    wireUploader('contentBtn', contentInput, contentDropzone, contentPreview, contentPlaceholder, contentFileName, 'content');
+    wireUploader('styleBtn', styleInput, styleDropzone, stylePreview, stylePlaceholder, styleFileName, 'style');
+
+    alphaSlider.addEventListener('input', () => {
+      alphaValue.textContent = parseFloat(alphaSlider.value).toFixed(2);
+    });
+
+    transferBtn.addEventListener('click', async () => {
+      clearError();
+      if (!contentFile && !styleFile) {
+        showError('Please upload content and style images');
+        return;
+      }
+      if (!contentFile) {
+        showError('Please upload content image');
+        return;
+      }
+      if (!styleFile) {
+        showError('Please upload style image');
+        return;
+      }
+
+      transferBtn.disabled = true;
+      transferBtn.classList.add('loading');
+      transferBtnText.textContent = 'Generating...';
+
+      try {
+        const formData = new FormData();
+        formData.append('content', contentFile);
+        formData.append('style', styleFile);
+        formData.append('alpha', alphaSlider.value);
+        formData.append('size', '512');
+
+        const res = await fetch('/api/transfer', { method: 'POST', body: formData });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({ detail: 'Style transfer failed' }));
+          throw new Error(data.detail || 'Style transfer failed');
+        }
+
+        const ms = res.headers.get('X-Inference-Ms') || '—';
+        const ckpt = res.headers.get('X-Decoder-Name') || '';
+        const blob = await res.blob();
+
+        if (lastObjectUrl) URL.revokeObjectURL(lastObjectUrl);
+        lastObjectUrl = URL.createObjectURL(blob);
+
+        resultImg.src = lastObjectUrl;
+        downloadLink.href = lastObjectUrl;
+        downloadLink.download = `styleforge_alpha_${parseFloat(alphaSlider.value).toFixed(2)}.png`;
+        resultMeta.textContent = `Generated in ${ms} ms · α = ${parseFloat(alphaSlider.value).toFixed(2)} · ${ckpt}`;
+        resultPanel.classList.add('visible');
+        resultPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        transferBtn.disabled = false;
+        transferBtn.classList.remove('loading');
+        transferBtnText.textContent = 'Transfer Style';
+      }
+    });
+
+    // Load example pair into live tool
+    document.getElementById('loadExampleBtn').addEventListener('click', async () => {
+      try {
+        const [cRes, sRes] = await Promise.all([
+          fetch('/test_images/content_sample.jpg'),
+          fetch('/test_images/style_sample.jpg'),
+        ]);
+        const cFile = new File([await cRes.blob()], 'content_sample.jpg', { type: 'image/jpeg' });
+        const sFile = new File([await sRes.blob()], 'style_sample.jpg', { type: 'image/jpeg' });
+        setPreview(cFile, contentPreview, contentPlaceholder, contentFileName, 'content');
+        setPreview(sFile, stylePreview, stylePlaceholder, styleFileName, 'style');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        showError('Could not load example images');
+      }
+    });
+
+    // Fetch backend status
+    fetch('/api/status')
+      .then((r) => r.json())
+      .then((data) => {
+        statusLine.textContent = `Engine Ready · ${data.device} · Checkpoint: ${data.decoder}`;
+      })
+      .catch(() => {
+        statusLine.textContent = 'StyleForge AI Ready';
+      });
+  </script>
+</body>
+</html>

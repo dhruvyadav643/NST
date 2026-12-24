@@ -1,0 +1,42 @@
+# Datasets (too large for GitHub)
+test2017/
+train_2/
+
+# Pre-trained VGG encoder weights (~80 MB; download separately)
+vgg_normalised.pth
+
+# Training artifacts & intermediate checkpoints
+# Keeps only the final deployment checkpoint (decoder_10.pth, ~14 MB)
+experiment/*/optimizer_*.pth
+experiment/*/output_*.png
+experiment/*/args.txt
+experiment/*/decoder_*.pth
+!experiment/experiment1/decoder_10.pth
+
+# Temporary test outputs
+sample_output.png
+output.png
+
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables & secrets
+.env
+.env.*
+
+# Logs
+*.log
+
+# IDE / OS clutter
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
