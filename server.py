@@ -1,5 +1,6 @@
 import io
 import time
+import urllib.request
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -16,6 +17,15 @@ BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / 'static'
 TEST_IMAGES_DIR = BASE_DIR / 'test_images'
 VGG_PATH = BASE_DIR / 'vgg_normalised.pth'
+VGG_URL = 'https://github.com/naoto0804/pytorch-AdaIN/releases/download/v0.0.0/vgg_normalised.pth'
+
+
+def ensure_vgg_weights() -> Path:
+    if not VGG_PATH.exists():
+        print(f'Downloading vgg_normalised.pth from {VGG_URL}...')
+        urllib.request.urlretrieve(VGG_URL, str(VGG_PATH))
+        print('Download complete.')
+    return VGG_PATH
 
 
 def find_latest_decoder() -> Path:
@@ -32,7 +42,7 @@ app = FastAPI(title='StyleForge AI')
 DEVICE = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 DECODER_PATH = find_latest_decoder()
 
-ENCODER = VGGEncoder(str(VGG_PATH)).to(DEVICE).eval()
+ENCODER = VGGEncoder(str(ensure_vgg_weights())).to(DEVICE).eval()
 DECODER = Decoder().to(DEVICE).eval()
 DECODER.load_state_dict(torch.load(str(DECODER_PATH), map_location=DEVICE))
 

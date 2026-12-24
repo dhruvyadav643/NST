@@ -1,0 +1,12 @@
+.git
+test2017/
+train_2/
+vgg_normalised.pth
+experiment/*/optimizer_*.pth
+experiment/*/output_*.png
+experiment/*/args.txt
+experiment/*/decoder_[1-9].pth
+__pycache__/
+*.pyc
+sample_output.png
+output.png
