@@ -33,8 +33,14 @@ html, body, [class*="css"] {
     color: #e5e7eb;
 }
 
-#MainMenu, footer {
-    visibility: hidden;
+#MainMenu,
+footer,
+[data-testid="stToolbarActions"],
+[data-testid="stAppDeployButton"],
+[data-testid="stDecoration"],
+[data-testid="stStatusWidget"] {
+    display: none !important;
+    visibility: hidden !important;
 }
 
 header[data-testid="stHeader"] {
