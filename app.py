@@ -245,7 +245,7 @@ VGG_URL = 'https://github.com/naoto0804/pytorch-AdaIN/releases/download/v0.0.0/v
 
 def ensure_vgg_weights(vgg_path: str) -> str:
     path = Path(vgg_path)
-    if not path.exists():
+    if not path.exists() or path.stat().st_size < 10_000_000:
         with st.spinner('Downloading pre-trained VGG-19 weights (one-time setup)...'):
             urllib.request.urlretrieve(VGG_URL, str(path))
     return str(path)
@@ -257,7 +257,7 @@ def load_models(vgg_path: str, decoder_path: str):
     resolved_vgg = ensure_vgg_weights(vgg_path)
     encoder = VGGEncoder(resolved_vgg).to(device).eval()
     decoder = Decoder().to(device).eval()
-    decoder.load_state_dict(torch.load(decoder_path, map_location=device))
+    decoder.load_state_dict(torch.load(decoder_path, map_location=device, weights_only=False))
     return encoder, decoder, device
 
 
